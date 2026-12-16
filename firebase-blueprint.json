@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and JARVIS assistant preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["AUTO", "ENGLISH", "HINDI"],
+          "description": "Preferred conversation language mode."
+        },
+        "voiceName": {
+          "type": "string",
+          "enum": ["Fenrir", "Puck", "Charon", "Orus", "Aoede", "Kore"],
+          "description": "Gemini Live API synthesized voice name."
+        },
+        "memoryEnabled": {
+          "type": "boolean",
+          "description": "Whether persistent cloud memory is enabled by user."
+        },
+        "autoReconnect": {
+          "type": "boolean",
+          "description": "Whether Live voice sessions attempt automatic reconnection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "voiceName", "memoryEnabled", "autoReconnect", "createdAt", "updatedAt"]
+    },
+    "UserMemory": {
+      "title": "UserMemory",
+      "description": "A user-approved persistent memory or preference remembered by JARVIS.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "memoryKey": {
+          "type": "string",
+          "description": "Short semantic key identifying the memory."
+        },
+        "content": {
+          "type": "string",
+          "description": "Human-readable memory value approved by the user."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PREFERENCE", "FACT", "ROUTINE", "TASK_CONTEXT"],
+          "description": "Memory classification category."
+        },
+        "approvedByUser": {
+          "type": "boolean",
+          "description": "Explicit user consent flag; must be true."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "memoryKey", "content", "category", "approvedByUser", "createdAt", "updatedAt"]
+    },
+    "ConversationMessage": {
+      "title": "ConversationMessage",
+      "description": "A single voice, text, or action turn in the JARVIS conversation history.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Session identifier grouping turns."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "ASSISTANT", "SYSTEM", "ACTION"],
+          "description": "Sender role in conversation."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message or transcript text."
+        },
+        "languageCode": {
+          "type": "string",
+          "description": "Detected or active language code (e.g., en, hi, mixed)."
+        },
+        "modality": {
+          "type": "string",
+          "enum": ["VOICE", "TEXT", "ACTION"],
+          "description": "Input/output modality."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "sessionId", "role", "text", "languageCode", "modality", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and JARVIS assistant preferences."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/UserMemory" },
+      "description": "User-approved long-term memories for JARVIS."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConversationMessage" },
+      "description": "Conversation turns and transcriptions for the user."
+    }
+  }
+}

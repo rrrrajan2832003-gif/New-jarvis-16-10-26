@@ -1,0 +1,8 @@
+{
+  "name": "JARVIS AI",
+  "description": "Personal AI voice assistant with real-time Gemini Live conversations in English and Hindi, interactive animated core, and a safe modular action architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
