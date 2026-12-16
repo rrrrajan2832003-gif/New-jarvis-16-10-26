@@ -41,27 +41,48 @@ jobs:
         done
         echo "Verified Android project root and all Gradle Wrapper files."
 
+    - name: Accept Android SDK licenses
+      run: |
+        set -euo pipefail
+        SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+        if [ -d "$SDK_ROOT" ]; then
+          mkdir -p "${SDK_ROOT}/licenses"
+          SDKMANAGER=""
+          if [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          else
+            SDKMANAGER="$(find "$SDK_ROOT" -name sdkmanager -type f -executable 2>/dev/null | head -n 1 || true)"
+          fi
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+          fi
+        fi
+
     - name: Make gradlew executable
       run: chmod +x ./gradlew
 
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
 
-    - name: Create temporary debug keystore if missing
+    - name: Prepare debug keystore
       run: |
         set -euo pipefail
         if [ ! -f "./debug.keystore" ]; then
-          keytool -genkeypair \
-            -keystore ./debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000
+          if [ -f "./debug.keystore.base64" ]; then
+            base64 -d ./debug.keystore.base64 > ./debug.keystore
+          else
+            keytool -genkeypair \
+              -keystore ./debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000
+          fi
         fi
-        test -f ./debug.keystore
+        test -s ./debug.keystore
 
     - name: Verify Gradle Wrapper
       run: ./gradlew --version --no-daemon

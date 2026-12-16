@@ -13,6 +13,10 @@ jobs:
   build-and-release:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: .
+
     steps:
       - name: Checkout complete repository
         uses: actions/checkout@v4
@@ -54,6 +58,24 @@ jobs:
           if [ "$JAVA_MAJOR" -lt 17 ]; then
             echo "::error::Java 17 or newer is required, but detected Java $JAVA_MAJOR."
             exit 1
+          fi
+
+      - name: Accept Android SDK licenses
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ -d "$SDK_ROOT" ]; then
+            mkdir -p "${SDK_ROOT}/licenses"
+            SDKMANAGER=""
+            if [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
+              SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+            else
+              SDKMANAGER="$(find "$SDK_ROOT" -name sdkmanager -type f -executable 2>/dev/null | head -n 1 || true)"
+            fi
+            if [ -n "$SDKMANAGER" ]; then
+              yes | "$SDKMANAGER" --licenses >/dev/null || true
+            fi
           fi
 
       - name: Setup Gradle 9.3.1
